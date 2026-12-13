@@ -1,6 +1,16 @@
 # 85-BIT firmware V1.5.0
 
-Publication staging: firmware files are pending upload. This document is not a firmware release.
+Firmware files are available in this directory. The BIOS baseline is operator-tested; keyboard V0.4.3 hardware validation remains pending.
+
+## Downloads
+
+- [ROM development source archive](85BIT_ROM_V1.5.0_Development.zip)
+- [Combined ROM binary](85BIT_ROM_V150.bin)
+- [Combined ROM Intel HEX](85BIT_ROM_V150.hex)
+- [Keyboard source archive](85BIT_KEYBOARD_V043.zip)
+- [Keyboard Intel HEX](85BIT_KEYBOARD_V043.hex)
+
+Uploaded filenames and sizes have been checked; byte-for-byte integrity and reproducible builds have not yet been independently verified.
 
 | Component | Version | Status |
 |---|---|---|
