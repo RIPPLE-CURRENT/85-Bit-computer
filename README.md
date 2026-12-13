@@ -2,7 +2,13 @@
 <p align="center">
 <img width="1395" height="650" alt="github-original-logo" src="https://github.com/user-attachments/assets/e8988773-652f-4a6a-8cf0-3520545f9e69" />
 </p>
-A three-board, expandable 8-bit computer built around the Intel 8085, with TTL serial, PS/2 keyboard, two SNES controllers, and RP2040 VGA graphics and audio.
+A modular 8-bit homebrew computer built around the Intel 8085, with a working serial console, PS/2 keyboard and ROM-resident Microsoft BASIC. RP2040 VGA, sound and game controllers are planned expansion hardware.
+
+## Current milestone — V1.5.0 (13 December 2026)
+
+The 3 MHz CPU, 16 KiB mapped ROM, 32 KiB SRAM, 8251A serial interface (19200 baud, 8N1) and basic 8255 I/O are operational. BIOS V1.5.0 runs Microsoft BASIC port V0.5 directly from ROM, with **31,948 bytes free**. Keyboard firmware V0.4.1 provides PS/2 input alongside serial. The monitor supports memory inspection/editing, Intel HEX loading, and BASIC cold (`B`) and warm (`W`) starts.
+
+See [technical reference](docs/V1.5.0-technical-reference.md), [hardware validation](docs/V1.5.0-validation.md) and [changelog](CHANGELOG.md).
 
 
 ## System architecture
@@ -16,18 +22,20 @@ All addresses hexadecimal. The 8085 has a 16-bit memory address bus and an indep
 <p align="center">
 <img width="458" height="336" alt="image" src="https://github.com/user-attachments/assets/1d9182b7-a357-40f5-85d2-852dab6e0b5b" />
 </p>
-The 8 Kb VRAM window is **not** the full video memory size. The RP2040 has 264 KiB internal SRAM in total; a preliminary target is **192 Kb shared video allocation**, equivalent to 24 × 8 Kb banks. Actual available capacity depends on firmware, framebuffers, tilemaps, sprites, and audio buffers.
+The 8 KiB VRAM window is **not** the full video memory size. The RP2040 has 264 KiB internal SRAM in total; a preliminary target is **192 KiB shared video allocation**, equivalent to 24 × 8 KiB banks. Actual available capacity depends on firmware, framebuffers, tilemaps, sprites, and audio buffers.
 
-### Proposed RAM conventions
+### Current RAM conventions
 
 | Address | Use |
 |---|---|
-| `8000–80FF` | 256 B software variable area (not a hardware zero page) |
-| `8100–81FF` | System variables |
-| `8200–EFFF` | General programs, buffers and BASIC workspace |
-| `F000–FFFF` | Stack and system workspace (stack starts near top and grows downward) |
+| `8000–FDFF` | User RAM and BASIC workspace |
+| `FE00–FEFF` | BIOS workspace |
+| `FF00` | Keyboard state |
+| `FF01–FFFF` | Reserved BIOS stack area |
 
-## Fixed Video / Audio allocations
+ROM: `0000–1FFF` BIOS and reserved expansion; `2000–3FFF` BASIC. Expansion: `4000–5FFF`; planned VRAM window: `6000–7FFF`.
+
+## Historical video / audio design diagrams (not yet validated)
 <p align="center">
 <img width="435" height="218" alt="image" src="https://github.com/user-attachments/assets/90cbc19c-c615-4357-9e50-d34d729b9969" />
 </p>
@@ -35,9 +43,9 @@ The 8 Kb VRAM window is **not** the full video memory size. The RP2040 has 264 K
 <img width="418" height="213" alt="image" src="https://github.com/user-attachments/assets/0b8d56b7-28bc-4cc4-b100-341976df0698" />
 </p>
 
-**All video and audio registers are memory-mapped, not I/O-mapped.**
+These diagrams show earlier design proposals. The planned SN76489AN sound generator is I/O-mapped at `20h`; VGA register assignments remain provisional.
 
-## Fixed I/O allocations
+## I/O allocations (historical diagram)
 <p align="center">
 
  <img width="1536" height="1024" alt="8085 Monitor System Infographic (1)" src="https://github.com/user-attachments/assets/40150d1f-bed4-480e-8c5f-bcf5b7160e02" />
@@ -45,7 +53,7 @@ The 8 Kb VRAM window is **not** the full video memory size. The RP2040 has 264 K
 
 </p>
 
-The 8251A and two 8255As are I/O-mapped.
+Current tested I/O: 8251A at `00–01h`, 8255 at `10–13h`. Additional PPI and controller interfaces are not commissioned. VGA bus testing awaits 5 V/3.3 V interface buffers. Do not connect the 5 V bus directly to RP2040 GPIO.
 
 ## Board documentation
 
